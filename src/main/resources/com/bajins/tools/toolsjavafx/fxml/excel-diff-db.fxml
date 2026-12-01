@@ -19,7 +19,7 @@
                     <TextField fx:id="filePathField" promptText="未选择文件" editable="false" HBox.hgrow="ALWAYS"/>
                     <Button text="选择 Excel" onAction="#handleSelectFile"/>
                     <Separator orientation="VERTICAL"/>
-                    <Button text="粘贴文本数据" onAction="#handlePasteData"
+                    <Button text="粘贴数据" onAction="#handlePasteData"
                             style="-fx-background-color: #2196F3; -fx-text-fill: white;"/>
 
                     <Separator orientation="VERTICAL"/>
@@ -31,9 +31,7 @@
 
             <!-- 2. 数据库配置区 -->
             <TitledPane text="2. 数据库配置" collapsible="false">
-                <!-- 使用 VBox 作为最外层容器，实现垂直分层 -->
-                <VBox spacing="10" alignment="CENTER_LEFT" xmlns:fx="http://javafx.com/fxml">
-                    <FlowPane hgap="15" vgap="10" alignment="CENTER_LEFT">
+                <FlowPane hgap="15" vgap="10" alignment="CENTER_LEFT">
                         <HBox alignment="CENTER_LEFT" spacing="5">
                             <Label text="类型:"/>
                             <ComboBox fx:id="dbTypeCombo" prefWidth="120"/>
@@ -57,56 +55,47 @@
                         <HBox alignment="CENTER_LEFT" spacing="5">
                             <Label text="密码:"/>
                             <PasswordField fx:id="dbPasswordField" prefWidth="150"/>
+                            <!-- 测试连接按钮紧跟密码框，FlowPane 换行时两者保持同行 -->
+                            <Button fx:id="btnTestConn" text="测试" onAction="#handleTestConn"
+                                    style="-fx-background-color: #ec96a2; -fx-text-fill: white; -fx-font-weight: bold;"/>
                         </HBox>
-                        <!-- 换行 -->
-                    </FlowPane>
-                    <!-- 按钮区域 (强制换行) -->
-                    <HBox alignment="CENTER" spacing="15">
-                        <Button fx:id="btnTestConn" text="测试连接" onAction="#handleTestConn"
-                                style="-fx-base: #e0e0e0;-fx-background-color: #ec96a2; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
-                                prefHeight="35" prefWidth="120"/>
-
-                        <Separator orientation="VERTICAL"/>
-
-                        <Button fx:id="btnRun" text="个人项目金额" onAction="#handleRun" disable="true"
-                                style="-fx-base: #e0e0e0;-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
-                                prefHeight="35" prefWidth="120"/>
-
-                        <Separator orientation="VERTICAL"/>
-
-                        <Button fx:id="btnWorkHourCount" text="工时统计" onAction="#handleWorkHourCount" disable="true"
-                                style="-fx-base: #e0e0e0;-fx-background-color: #83f321; -fx-text-fill: white;-fx-font-weight: bold; -fx-font-size: 14px;"
-                                prefHeight="35" prefWidth="120"/>
-                    </HBox>
-                </VBox>
+                </FlowPane>
             </TitledPane>
 
-            <!-- 3. 操作按钮区 -->
+            <!-- 3. 操作按钮区：搜索框在左，操作按钮按序排列，状态栏在右 -->
             <HBox spacing="15" alignment="CENTER_LEFT">
-                <Button fx:id="btnCopy" text="复制结果" onAction="#handleCopy" disable="true"/>
-                <Button fx:id="btnExport" text="导出列表" onAction="#handleExport" disable="true"/>
-
-                <Separator orientation="VERTICAL"/>
-
-                <!-- 新增：主界面搜索框 -->
+                <!-- 主界面搜索框 -->
                 <Label text="🔍 搜索结果:"/>
                 <TextField fx:id="txtMainSearch" promptText="输入关键词过滤..." prefWidth="200"/>
 
                 <Separator orientation="VERTICAL"/>
 
-                <Button fx:id="btnFullscreen" text="全屏查看" onAction="#handleFullscreen" disable="true"
-                        style="-fx-background-color: #aea7a7; -fx-text-fill: white;-fx-font-weight: bold;"/>
+                <!-- 业务按钮始终可用：查询时自动按当前表单配置创建数据源，无需先点测试连接 -->
+                <Button fx:id="btnWorkHourCount" text="工时统计" onAction="#handleWorkHourCount"
+                        style="-fx-background-color: #83f321; -fx-text-fill: white; -fx-font-weight: bold;"/>
 
-                <Separator orientation="VERTICAL"/>
+                <Button fx:id="btnRun" text="个人项目金额" onAction="#handleRun"
+                        style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold;"/>
 
                 <Button fx:id="btnUtAmount" text="个人结案金额" onAction="#handleUtAmount"
-                        style="-fx-background-color: #2196F3; -fx-text-fill: white;" disable="true"/>
+                        style="-fx-background-color: #2196F3; -fx-text-fill: white;"/>
+
+                <!-- 弹性空隙：左侧搜索与业务按钮，右侧为输出操作按钮组 -->
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <!-- 输出操作按钮组：置于窗口最右侧 -->
+                <Separator orientation="VERTICAL"/>
+
+                <Button fx:id="btnCopy" text="复制" onAction="#handleCopy" disable="true"/>
 
                 <Separator orientation="VERTICAL"/>
 
-                <Region HBox.hgrow="ALWAYS"/>
-                <!-- 全局状态栏 -->
-                <Label fx:id="statusLabel" text="就绪" textFill="#666666"/>
+                <Button fx:id="btnExport" text="导出" onAction="#handleExport" disable="true"/>
+
+                <Separator orientation="VERTICAL"/>
+
+                <Button fx:id="btnFullscreen" text="全屏" onAction="#handleFullscreen" disable="true"
+                        style="-fx-background-color: #aea7a7; -fx-text-fill: white; -fx-font-weight: bold;"/>
             </HBox>
         </VBox>
     </top>
@@ -126,5 +115,17 @@
             </placeholder>
         </TableView>
     </center>
+
+    <!-- 底部状态栏：左侧显示状态，右侧显示条数（过滤后同步刷新） -->
+    <bottom>
+        <HBox spacing="15" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="5" right="10" bottom="5" left="10"/>
+            </padding>
+            <Label fx:id="statusLabel" text="就绪" textFill="#666666"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblRowCount" text="0 条"/>
+        </HBox>
+    </bottom>
 
 </BorderPane>
