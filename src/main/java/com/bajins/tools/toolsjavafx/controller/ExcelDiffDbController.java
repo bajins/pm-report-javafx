@@ -75,6 +75,8 @@ public class ExcelDiffDbController implements Initializable {
     private Button btnTestConn, btnRun, btnCopy, btnExport, btnUtAmount, btnFullscreen, btnWorkHourCount;
     @FXML
     private Label statusLabel;
+    @FXML
+    private Label lblRowCount;
     // 主界面表格
     @FXML
     private TableView<ProjectDevAmountData> mainTableView;
@@ -129,7 +131,7 @@ public class ExcelDiffDbController implements Initializable {
         FilteredList<ProjectDevAmountData> filteredData = JfxTableFilterUtils.setupSearch(txtMainSearch, mainTableList, mainTableView);
         filteredData.addListener((ListChangeListener<ProjectDevAmountData>) c -> {
             while (c.next()) { // Handle adds/removes
-                statusLabel.setText("过滤后 " + filteredData.size() + " 条");
+                lblRowCount.setText(filteredData.size() + " 条");
             }
         });
         // 1. 配置列属性 (表头、宽度、样式 全部由实体类注解决定)
@@ -221,14 +223,12 @@ public class ExcelDiffDbController implements Initializable {
         cachedData.clear();
         mainTableList.clear(); // 清空主界面表格
 
-        // 禁用按钮
+        // 禁用输出按钮（业务按钮保持可用：重新加载数据后需重新运行才能复制/导出/全屏/结案统计）
         btnPreview.setDisable(true);
-        btnRun.setDisable(true);
         btnCopy.setDisable(true);
         btnExport.setDisable(true);
         btnUtAmount.setDisable(true);
         btnFullscreen.setDisable(true);
-        btnWorkHourCount.setDisable(true);
         lblSourceStatus.setText("正在解析...");
         lblSourceStatus.setTextFill(Color.ORANGE);
         try {
@@ -269,7 +269,6 @@ public class ExcelDiffDbController implements Initializable {
             lblSourceStatus.setText("已加载 " + tempList.size() + " 条数据");
             lblSourceStatus.setTextFill(Color.GREEN);
             btnPreview.setDisable(false);
-            btnRun.setDisable(false);
 
             // 清空主搜索框
             txtMainSearch.clear();
@@ -296,7 +295,7 @@ public class ExcelDiffDbController implements Initializable {
 
         // 创建新窗口
         Stage previewStage = new Stage();
-        previewStage.setTitle("数据预览 (共 " + cachedData.size() + " 条)");
+        previewStage.setTitle("数据预览");
         // NONE 非模态 对话框不会阻塞其他任何窗口，用户可以随意切换焦点（默认行为）
         // WINDOW_MODAL 窗口模态 仅阻塞父窗口（Owner Window），但允许用户与其他应用程序窗口交互
         // APPLICATION_MODAL 应用模态 阻塞整个应用程序的所有窗口，必须关闭此对话框才能操作其他窗口
@@ -326,31 +325,31 @@ public class ExcelDiffDbController implements Initializable {
         FilteredList<RawData> filteredData = JfxTableFilterUtils.setupSearch(txtPreviewSearch, previewList, previewTable);
 
         JfxUtils.createColumnsFromAnnotations(previewTable, RawData.class, filteredData);
-        // 列宽自适应
+        // 列宽自适应，列铺满窗口
         previewTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
 
-        // 2.4 布局
-        VBox root = new VBox(5, searchBox, previewTable);
+        // 2.4 底部状态栏：左侧显示状态，右侧显示条数（过滤后同步刷新）
+        Label lblPreviewStatus = new Label("就绪");
+        Label lblPreviewCount = new Label(filteredData.size() + " 条");
+        filteredData.addListener((javafx.collections.ListChangeListener<RawData>) c -> {
+            while (c.next()) {
+                lblPreviewCount.setText(filteredData.size() + " 条");
+            }
+        });
+        Region previewSpacer = new Region();
+        HBox previewStatusBar = new HBox(15, lblPreviewStatus, previewSpacer, lblPreviewCount);
+        previewStatusBar.setAlignment(Pos.CENTER_LEFT);
+
+        // 2.5 布局
+        VBox root = new VBox(5, searchBox, previewTable, previewStatusBar);
         root.setPadding(new Insets(10));
         VBox.setVgrow(previewTable, Priority.ALWAYS); // 自适应高度
 
-        double targetWidth = 800; // 默认兜底宽度
-        double targetHeight = 600; // 默认兜底高度
-
-        if (parentWindow != null) {
-            targetWidth = parentWindow.getWidth() * 0.8;
-            targetHeight = parentWindow.getHeight() * 0.8;
-        }
-        Scene scene = new Scene(root, targetWidth, targetHeight);
+        // 与主窗口一致的默认大小（屏幕可视区域宽高的 80%）并居中
+        JfxUtils.applyDefaultWindowSize(previewStage);
+        Scene scene = new Scene(root, previewStage.getWidth(), previewStage.getHeight());
         previewStage.setScene(scene);
 
-        // 将新窗口居中显示在父窗口之上
-        if (parentWindow != null) {
-            // 需要在 show 之前设置位置，或者利用 CenterOnScreen
-            // 这里手动计算相对居中坐标
-            previewStage.setX(parentWindow.getX() + (parentWindow.getWidth() - targetWidth) / 2);
-            previewStage.setY(parentWindow.getY() + (parentWindow.getHeight() - targetHeight) / 2);
-        }
         previewStage.show();
     }
 
@@ -377,9 +376,6 @@ public class ExcelDiffDbController implements Initializable {
             JdbcUtil.createDataSource(dbType, ip, port, dbName, user, pass);
             JdbcUtil.testConn();
 
-            btnRun.setDisable(false);
-            btnWorkHourCount.setDisable(false);
-
             ToastUtils.alertInfo("数据库连接测试成功");
         } catch (SQLException e) {
             e.printStackTrace();
@@ -398,7 +394,26 @@ public class ExcelDiffDbController implements Initializable {
         }
 
         btnRun.setDisable(true);
+        // 查询期间禁用业务按钮，防止并发查询
+        btnWorkHourCount.setDisable(true);
+        btnUtAmount.setDisable(true);
         statusLabel.setText("正在连接数据库查询...");
+
+        // 按当前表单配置创建数据源（未点测试连接也能直接查询）
+        String dbType = dbTypeCombo.getValue();
+        String ip = dbIpField.getText();
+        String port = dbPortField.getText();
+        String dbName = dbNameField.getText();
+        String user = dbUserField.getText();
+        String pass = dbPasswordField.getText();
+        if (StrUtil.hasBlank(dbType, ip, port, dbName)) {
+            ToastUtils.alertError("配置错误", "请完善数据库连接信息");
+            btnRun.setDisable(false);
+            btnWorkHourCount.setDisable(false);
+            btnUtAmount.setDisable(false);
+            return;
+        }
+        JdbcUtil.createDataSource(dbType, ip, port, dbName, user, pass);
 
         // 后台任务
         Task<Void> task = new Task<>() {
@@ -490,11 +505,11 @@ public class ExcelDiffDbController implements Initializable {
                 mainTableList.setAll(resultList);
 
                 btnRun.setDisable(false);
+                btnWorkHourCount.setDisable(false);
+                btnUtAmount.setDisable(false);
                 btnCopy.setDisable(false);
                 btnExport.setDisable(false);
-                btnUtAmount.setDisable(false);
                 btnFullscreen.setDisable(false);
-                btnWorkHourCount.setDisable(false);
                 statusLabel.setText(getMessage());
                 // ToastUtils.alertInfo("运行完成！");
             }
@@ -502,6 +517,8 @@ public class ExcelDiffDbController implements Initializable {
             @Override
             protected void failed() {
                 btnRun.setDisable(false);
+                btnWorkHourCount.setDisable(false);
+                btnUtAmount.setDisable(false);
                 Throwable e = getException();
                 ToastUtils.alertError("运行失败", "数据库连接或查询错误:\n" + e.getMessage());
                 statusLabel.setText("运行出错");
@@ -627,7 +644,7 @@ public class ExcelDiffDbController implements Initializable {
 
         // 2. 创建窗口
         Stage stage = new Stage();
-        stage.setTitle("结案项目列表 (共 " + finishedData.size() + " 条)");
+        stage.setTitle("结案项目列表");
         stage.initModality(Modality.NONE);
 
         // 获取父窗口并设置 Owner
@@ -646,10 +663,15 @@ public class ExcelDiffDbController implements Initializable {
         txtSearch.setPromptText("在此列表中搜索...");
         txtSearch.setPrefWidth(200);
 
-        Button btnCopyParams = new Button("复制列表");
-        Button btnExportParams = new Button("导出列表");
+        Button btnCopyParams = new Button("复制");
+        Button btnExportParams = new Button("导出");
 
-        topBar.getChildren().addAll(lblSearch, txtSearch, new Separator(javafx.geometry.Orientation.VERTICAL), btnCopyParams, btnExportParams);
+        // 输出操作按钮组置于最右：弹性空隙分隔搜索框与按钮组
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        topBar.getChildren().addAll(lblSearch, txtSearch, spacer,
+                new Separator(javafx.geometry.Orientation.VERTICAL), btnCopyParams,
+                new Separator(javafx.geometry.Orientation.VERTICAL), btnExportParams);
 
         // 4. 构建表格
         TableView<UserAmountData> table = new TableView<>();
@@ -657,8 +679,8 @@ public class ExcelDiffDbController implements Initializable {
         FilteredList<UserAmountData> filteredData = JfxTableFilterUtils.setupSearch(txtSearch, finishedData, table);
 
         JfxUtils.createColumnsFromAnnotations(table, UserAmountData.class, filteredData);
-        // 列宽自适应
-        // table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        // 列宽自适应，列铺满窗口
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
 
         // 5. 绑定功能
         // 复制
@@ -666,31 +688,34 @@ public class ExcelDiffDbController implements Initializable {
         // 导出
         btnExportParams.setOnAction(e -> JfxUtils.exportTableContent(table));
 
-        // 6. 布局与尺寸
-        VBox root = new VBox(5, topBar, table);
+        // 6. 底部状态栏：左侧显示状态，右侧显示条数（过滤后同步刷新）
+        Label lblParamsStatus = new Label("就绪");
+        Label lblParamsCount = new Label(filteredData.size() + " 条");
+        filteredData.addListener((javafx.collections.ListChangeListener<UserAmountData>) c -> {
+            while (c.next()) {
+                lblParamsCount.setText(filteredData.size() + " 条");
+            }
+        });
+        Region paramsSpacer = new Region();
+        HBox paramsStatusBar = new HBox(15, lblParamsStatus, paramsSpacer, lblParamsCount);
+        paramsStatusBar.setAlignment(Pos.CENTER_LEFT);
+
+        // 7. 布局与尺寸
+        VBox root = new VBox(5, topBar, table, paramsStatusBar);
         root.setPadding(new Insets(10));
         VBox.setVgrow(table, Priority.ALWAYS);
 
-        // 计算 80% 宽高
-        double targetWidth = 800;
-        double targetHeight = 600;
-        if (parentWindow != null) {
-            targetWidth = parentWindow.getWidth() * 0.8;
-            targetHeight = parentWindow.getHeight() * 0.8;
-        }
-
-        Scene scene = new Scene(root, targetWidth, targetHeight);
+        // 与主窗口一致的默认大小（屏幕可视区域宽高的 80%）并居中
+        JfxUtils.applyDefaultWindowSize(stage);
+        Scene scene = new Scene(root, stage.getWidth(), stage.getHeight());
         stage.setScene(scene);
-
-        // 居中
-        if (parentWindow != null) {
-            stage.setX(parentWindow.getX() + (parentWindow.getWidth() - targetWidth) / 2);
-            stage.setY(parentWindow.getY() + (parentWindow.getHeight() - targetHeight) / 2);
-        }
 
         stage.show();
     }
 
+    /**
+     * 全屏查看
+     */
     @FXML
     public void handleFullscreen() {
         if (mainTableList.isEmpty()) {
@@ -700,7 +725,7 @@ public class ExcelDiffDbController implements Initializable {
 
         try {
             Window parentWindow = mainTableView.getScene().getWindow();
-            ViewNavigator.loadSceneMaxWindow("fullscreen-view.fxml", "全屏查看 (共 " + mainTableList.size() + " 条)", parentWindow, _ -> {
+            ViewNavigator.loadSceneMaxWindow("fullscreen-view.fxml", "全屏查看", parentWindow, _ -> {
                 fullscreenViewController.initData(mainTableList);
             });
         } catch (IOException e) {
@@ -709,8 +734,24 @@ public class ExcelDiffDbController implements Initializable {
         }
     }
 
+    /**
+     * 工时统计
+     */
     @FXML
     public void handleWorkHourCount() {
+        // 按当前表单配置创建数据源（未点测试连接也能直接查询）
+        String dbType = dbTypeCombo.getValue();
+        String ip = dbIpField.getText();
+        String port = dbPortField.getText();
+        String dbName = dbNameField.getText();
+        String user = dbUserField.getText();
+        String pass = dbPasswordField.getText();
+        if (StrUtil.hasBlank(dbType, ip, port, dbName)) {
+            ToastUtils.alertError("配置错误", "请完善数据库连接信息");
+            return;
+        }
+        JdbcUtil.createDataSource(dbType, ip, port, dbName, user, pass);
+
         try {
             Window parentWindow = btnWorkHourCount.getScene().getWindow();
             ViewNavigator.loadSceneMaxWindow("work-hour-count.fxml", btnWorkHourCount.getText(), parentWindow, null);
