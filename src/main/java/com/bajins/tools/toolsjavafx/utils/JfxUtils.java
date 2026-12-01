@@ -18,6 +18,7 @@ import javafx.event.Event;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -27,6 +28,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import org.controlsfx.control.table.TableFilter;
@@ -54,6 +56,22 @@ public class JfxUtils {
      * 缓存已查找的类字段，避免重复反射
      */
     private static final Map<Class<?>, List<Field>> FIELD_CACHE = new ConcurrentHashMap<>();
+
+    /**
+     * 按主窗口默认尺寸规则设置 Stage 大小（屏幕可视区域宽高的 80%）并居中
+     *
+     * @param stage 目标窗口
+     */
+    public static void applyDefaultWindowSize(Stage stage) {
+        Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
+        double width = screenBounds.getWidth() * 0.8;
+        double height = screenBounds.getHeight() * 0.8;
+        stage.setWidth(width);
+        stage.setHeight(height);
+        // 居中于可视区域（已排除任务栏）
+        stage.setX((screenBounds.getWidth() - width) / 2);
+        stage.setY((screenBounds.getHeight() - height) / 2);
+    }
 
     /**
      * 通用的数字字符串比较器
@@ -119,11 +137,25 @@ public class JfxUtils {
         // computeIfAbsent: 如果缓存里有，直接返回；如果没有，执行后面的 lambda 计算并存入
         return FIELD_CACHE.computeIfAbsent(clazz, k -> {
             List<Field> fields = new ArrayList<>();
+
+            // 用一个临时列表存储类层级
+            List<Class<?>> classHierarchy = new ArrayList<>();
             Class<?> currentClass = k;
 
+            // 1. 先向上遍历，收集所有的类 (结果顺序: 子类 -> 父类 -> 爷爷类 -> ...)
             while (currentClass != null && currentClass != Object.class) {
-                // Collections.addAll(fields, currentClass.getDeclaredFields());
-                Field[] declaredFields = currentClass.getDeclaredFields();
+                classHierarchy.add(currentClass);
+                currentClass = currentClass.getSuperclass();
+            }
+            // 反转列表，变成：父类 -> ... -> 子类
+            // Collections.reverse(classHierarchy);
+            // 2. 倒序遍历类层级 (结果顺序: ... -> 爷爷类 -> 父类 -> 子类)
+            // 这样添加属性时，父类的属性就会排在前面
+            for (int i = classHierarchy.size() - 1; i >= 0; i--) {
+                Class<?> cls = classHierarchy.get(i);
+                Field[] declaredFields = cls.getDeclaredFields();
+                // Collections.addAll(fields, declaredFields);
+
                 for (Field field : declaredFields) {
                     // 过滤掉编译器生成的合成字段 (如 this$0)
                     if (field.isSynthetic()) {
@@ -135,7 +167,6 @@ public class JfxUtils {
                     }
                     fields.add(field);
                 }
-                currentClass = currentClass.getSuperclass();
             }
             // 返回一个不可修改的 List，防止外部调用者修改缓存内容
             return Collections.unmodifiableList(fields);
