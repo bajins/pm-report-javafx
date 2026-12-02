@@ -4,7 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.bajins.tools.toolsjavafx.controller.FullscreenViewController"
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.bajins.tools.pmreportjavafx.controller.FullscreenViewController"
       spacing="5" alignment="TOP_CENTER">
     <padding>
         <Insets top="10" right="10" bottom="10" left="10"/>

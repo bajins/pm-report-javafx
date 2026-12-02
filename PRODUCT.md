@@ -44,4 +44,4 @@ Java 25 + JavaFX 21 + Maven，JPMS 模块化；DI 用 Avaje Inject；表格列�
 
 ## Evidence on Hand
 
-代码即全部证据（`src/main/java/com/bajins/tools/toolsjavafx/`），无营销素材、截图或用户数据；未来工作不得虚构这些内容。
+代码即全部证据（`src/main/java/com/bajins/tools/pmreportjavafx/`），无营销素材、截图或用户数据；未来工作不得虚构这些内容。

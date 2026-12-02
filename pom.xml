@@ -5,9 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.bajins.tools</groupId>
-    <artifactId>tools-javafx</artifactId>
+    <artifactId>pm-report-javafx</artifactId>
     <version>1.0-SNAPSHOT</version>
-    <name>tools-javafx</name>
+    <name>pm-report-javafx</name>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -259,7 +259,7 @@
                             <transformers>
                                 <transformer
                                         implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>com.bajins.tools.toolsjavafx.Launcher</mainClass>
+                                    <mainClass>com.bajins.tools.pmreportjavafx.Launcher</mainClass>
                                 </transformer>
                                 <!-- 合并各依赖 jar 的 META-INF/services 服务声明文件 -->
                                 <!-- （如 POI 的 WorkbookProvider：poi 与 poi-ooxml 各声明 HSSF/XSSF 工厂，不合并则 ServiceLoader 只能看到一个，打开 .xlsx 报 FileMagic: OOXML 无 provider） -->
@@ -303,7 +303,7 @@
                 <!-- 使用 mvn clean javafx:run 运行时的默认配置 -->
                 <configuration>
                     <mainClass>
-                        com.bajins.tools.toolsjavafx/com.bajins.tools.toolsjavafx.ToolsjavafxApplication
+                        com.bajins.tools.pmreportjavafx/com.bajins.tools.pmreportjavafx.PmreportjavafxApplication
                     </mainClass>
                     <launcher>app</launcher>
                     <jlinkZipName>app</jlinkZipName>
@@ -416,7 +416,7 @@
                         <phase>generate-sources</phase>
                         <configuration>
                             <fxmlDirectory>
-                                ${project.basedir}/src/main/resources/com/bajins/tools/toolsjavafx/fxml
+                                ${project.basedir}/src/main/resources/com/bajins/tools/pmreportjavafx/fxml
                             </fxmlDirectory>
                             <packageName>${project.groupId}.ui.generated</packageName>
                             <generatedSourceDirectory>
@@ -434,7 +434,7 @@
                         <phase>process-classes</phase>
                         <configuration>
                             &lt;!&ndash; Mandatory &ndash;&gt;
-                            <mainClass>com.bajins.tools.toolsjavafx/com.bajins.tools.toolsjavafx.ToolsjavafxApplication</mainClass>
+                            <mainClass>com.bajins.tools.pmreportjavafx/com.bajins.tools.pmreportjavafx.PmreportjavafxApplication</mainClass>
 
                             &lt;!&ndash; Optional – customise the image &ndash;&gt;
                             &lt;!&ndash; path to jlink &ndash;&gt;
@@ -448,7 +448,7 @@
 
                             &lt;!&ndash; Launcher configuration &ndash;&gt;
                             &lt;!&ndash; name of the launcher &ndash;&gt;
-                            <launcher>com.bajins.tools.toolsjavafx.Launcher</launcher>
+                            <launcher>com.bajins.tools.pmreportjavafx.Launcher</launcher>
                             &lt;!&ndash;<options>
                                 <option>-Xmx512m</option>
                                 <option>-Dmy.prop=value</option>

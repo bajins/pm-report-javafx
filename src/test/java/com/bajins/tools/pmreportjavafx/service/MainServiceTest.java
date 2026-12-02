@@ -1,4 +1,4 @@
-package com.bajins.tools.toolsjavafx.service;
+package com.bajins.tools.pmreportjavafx.service;
 
 import org.junit.jupiter.api.Test;
 

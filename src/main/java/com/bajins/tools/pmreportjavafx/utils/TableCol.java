@@ -1,4 +1,4 @@
-package com.bajins.tools.toolsjavafx.utils;
+package com.bajins.tools.pmreportjavafx.utils;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

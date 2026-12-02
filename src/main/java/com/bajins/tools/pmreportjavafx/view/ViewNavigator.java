@@ -1,7 +1,7 @@
-package com.bajins.tools.toolsjavafx.view;
+package com.bajins.tools.pmreportjavafx.view;
 
-import com.bajins.tools.toolsjavafx.utils.AppContext;
-import com.bajins.tools.toolsjavafx.utils.JfxUtils;
+import com.bajins.tools.pmreportjavafx.utils.AppContext;
+import com.bajins.tools.pmreportjavafx.utils.JfxUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -23,7 +23,7 @@ import java.util.function.Function;
  */
 public class ViewNavigator {
 
-    private static final String FXML_PATH_PREFIX = "/com/bajins/tools/toolsjavafx/fxml/";
+    private static final String FXML_PATH_PREFIX = "/com/bajins/tools/pmreportjavafx/fxml/";
     private static final Map<String, URL> VIEW_CACHE = new HashMap<>();
     private static final Map<String, Object> SHARED_DATA = new ConcurrentHashMap<>();
     private static Stage mainStage;

@@ -1,8 +1,8 @@
-package com.bajins.tools.toolsjavafx.controller;
+package com.bajins.tools.pmreportjavafx.controller;
 
-import com.bajins.tools.toolsjavafx.model.ProjectDevAmountData;
-import com.bajins.tools.toolsjavafx.utils.JfxTableFilterUtils;
-import com.bajins.tools.toolsjavafx.utils.JfxUtils;
+import com.bajins.tools.pmreportjavafx.model.ProjectDevAmountData;
+import com.bajins.tools.pmreportjavafx.utils.JfxTableFilterUtils;
+import com.bajins.tools.pmreportjavafx.utils.JfxUtils;
 import jakarta.inject.Singleton;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;

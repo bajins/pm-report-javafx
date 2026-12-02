@@ -1,9 +1,9 @@
-package com.bajins.tools.toolsjavafx.utils;
+package com.bajins.tools.pmreportjavafx.utils;
 
 import cn.hutool.core.swing.clipboard.ClipboardUtil;
 import cn.hutool.core.text.csv.CsvUtil;
 import cn.hutool.core.util.StrUtil;
-import com.bajins.tools.toolsjavafx.controller.FullscreenViewController;
+import com.bajins.tools.pmreportjavafx.controller.FullscreenViewController;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;

@@ -1,4 +1,4 @@
-package com.bajins.tools.toolsjavafx;
+package com.bajins.tools.pmreportjavafx;
 
 import javafx.application.Application;
 
@@ -30,7 +30,7 @@ public class Launcher {
                 ModuleFinder.of(Path.of("/path/to/controlsfx.jar")),
                 ClassLoader.getSystemClassLoader()
         );*/
-        Application.launch(ToolsjavafxApplication.class, args);
-        // ToolsjavafxApplication.main(args);
+        Application.launch(PmreportjavafxApplication.class, args);
+        // PmreportjavafxApplication.main(args);
     }
 }

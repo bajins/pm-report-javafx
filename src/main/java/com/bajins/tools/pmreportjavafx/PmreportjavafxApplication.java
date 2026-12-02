@@ -1,9 +1,9 @@
-package com.bajins.tools.toolsjavafx;
+package com.bajins.tools.pmreportjavafx;
 
 import ca.weblite.jdeploy.app.JDeployOpenHandler;
 import ca.weblite.jdeploy.app.javafx.JDeployFXApp;
-import com.bajins.tools.toolsjavafx.utils.AppContext;
-import com.bajins.tools.toolsjavafx.view.ViewNavigator;
+import com.bajins.tools.pmreportjavafx.utils.AppContext;
+import com.bajins.tools.pmreportjavafx.view.ViewNavigator;
 import io.avaje.inject.BeanScope;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -24,7 +24,7 @@ import java.util.Objects;
 /**
  * @author bajin
  */
-public class ToolsjavafxApplication extends Application {
+public class PmreportjavafxApplication extends Application {
 
     @Override
     public void init() {
@@ -75,7 +75,7 @@ public class ToolsjavafxApplication extends Application {
         // 引入样式文件
         // scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("styles.css")).toExternalForm());
 
-        primaryStage.setTitle("Excel比对数据库工具");
+        primaryStage.setTitle("项目管理报表工具");
         primaryStage.setScene(scene);
         // 设置窗口居中显示
         primaryStage.setX((screenBounds.getWidth() - windowWidth) / 2);

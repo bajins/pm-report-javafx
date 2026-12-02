@@ -7,7 +7,7 @@
 <?import com.dlsc.gemsfx.daterange.DateRangePicker?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.bajins.tools.toolsjavafx.controller.WorkHourCountController">
+            fx:controller="com.bajins.tools.pmreportjavafx.controller.WorkHourCountController">
 
     <top>
         <VBox spacing="10">

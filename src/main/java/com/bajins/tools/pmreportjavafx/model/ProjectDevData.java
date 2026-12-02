@@ -1,6 +1,6 @@
-package com.bajins.tools.toolsjavafx.model;
+package com.bajins.tools.pmreportjavafx.model;
 
-import com.bajins.tools.toolsjavafx.utils.TableCol;
+import com.bajins.tools.pmreportjavafx.utils.TableCol;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
