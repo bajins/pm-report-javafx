@@ -16,11 +16,12 @@
         </padding>
         <Label text="🔍 搜索结果:"/>
         <TextField fx:id="txtSearch" promptText="输入关键词过滤..." prefWidth="200"/>
-        <Separator orientation="VERTICAL"/>
-        <Button fx:id="btnCopy" text="复制结果"/>
-        <Button fx:id="btnExport" text="导出列表"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Label fx:id="statusLabel" text="就绪" textFill="#666666"/>
+        <!-- 输出操作按钮组：置于窗口最右侧，组前加分隔符 -->
+        <Separator orientation="VERTICAL"/>
+        <Button fx:id="btnCopy" text="复制"/>
+        <Separator orientation="VERTICAL"/>
+        <Button fx:id="btnExport" text="导出"/>
     </HBox>
 
     <TableView fx:id="tableView" VBox.vgrow="ALWAYS">
@@ -28,5 +29,12 @@
             <Label text="没有数据可显示"/>
         </placeholder>
     </TableView>
+
+    <!-- 底部状态栏：左侧显示状态，右侧显示条数 -->
+    <HBox spacing="15" alignment="CENTER_LEFT">
+        <Label fx:id="statusLabel" text="就绪" textFill="#666666"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="countLabel" text=""/>
+    </HBox>
 
 </VBox>

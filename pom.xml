@@ -261,16 +261,14 @@
                                         implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>com.bajins.tools.toolsjavafx.Launcher</mainClass>
                                 </transformer>
+                                <!-- 合并各依赖 jar 的 META-INF/services 服务声明文件 -->
+                                <!-- （如 POI 的 WorkbookProvider：poi 与 poi-ooxml 各声明 HSSF/XSSF 工厂，不合并则 ServiceLoader 只能看到一个，打开 .xlsx 报 FileMagic: OOXML 无 provider） -->
+                                <transformer
+                                        implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                             </transformers>
                         </configuration>
                     </execution>
                 </executions>
-                <configuration>
-                    <transformers>
-                        <transformer
-                                implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
-                    </transformers>
-                </configuration>
             </plugin>
             <!-- For running tests -->
             <plugin>

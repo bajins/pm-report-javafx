@@ -52,8 +52,8 @@ public class ToolsjavafxApplication extends Application {
 
         // 1. 获取主屏幕的可视区域 (排除任务栏/Dock栏的区域)
         Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
-        // 2. 计算目标宽高 (宽60%, 高80%)
-        double windowWidth = screenBounds.getWidth() * 0.6;
+        // 2. 计算目标宽高 (宽高各占屏幕可视区域的80%)
+        double windowWidth = screenBounds.getWidth() * 0.8;
         double windowHeight = screenBounds.getHeight() * 0.8;
 
         Parent root = fxmlLoader.load();

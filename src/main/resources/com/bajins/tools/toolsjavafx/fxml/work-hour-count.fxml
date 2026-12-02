@@ -34,22 +34,20 @@
                         style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;"
                         prefHeight="35" prefWidth="120"/>
 
-                <Separator orientation="VERTICAL"/>
-
-                <Button fx:id="btnCopy" text="复制结果" onAction="#handleCopy" disable="true"/>
-                <Button fx:id="btnExport" text="导出列表" onAction="#handleExport" disable="true"/>
-
-                <Separator orientation="VERTICAL"/>
-
-                <!-- 新增：主界面搜索框 -->
+                <!-- 主界面搜索框 -->
                 <Label text="🔍 搜索结果:"/>
                 <TextField fx:id="txtMainSearch" promptText="输入关键词过滤..." prefWidth="200"/>
 
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <!-- 输出操作按钮组：置于窗口最右侧，组前加分隔符 -->
                 <Separator orientation="VERTICAL"/>
 
-                <Region HBox.hgrow="ALWAYS"/>
-                <!-- 全局状态栏 -->
-                <Label fx:id="statusLabel" text="就绪" textFill="#666666"/>
+                <Button fx:id="btnCopy" text="复制" onAction="#handleCopy" disable="true"/>
+
+                <Separator orientation="VERTICAL"/>
+
+                <Button fx:id="btnExport" text="导出" onAction="#handleExport" disable="true"/>
             </HBox>
         </VBox>
     </top>
@@ -61,5 +59,17 @@
             </placeholder>
         </TableView>
     </center>
+
+    <!-- 底部状态栏：左侧显示状态，右侧显示条数 -->
+    <bottom>
+        <HBox spacing="15" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="5" right="10" bottom="5" left="10"/>
+            </padding>
+            <Label fx:id="statusLabel" text="就绪" textFill="#666666"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="countLabel" text=""/>
+        </HBox>
+    </bottom>
 
 </BorderPane>

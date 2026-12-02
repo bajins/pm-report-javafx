@@ -48,6 +48,8 @@ public class WorkHourCountController implements Initializable {
     @FXML
     private Label statusLabel;
     @FXML
+    private Label countLabel;
+    @FXML
     private TableView<ProjectDevData> mainTableView;
 
     // 主界面表格绑定的数据列表 (仅在运行时填充)
@@ -89,13 +91,16 @@ public class WorkHourCountController implements Initializable {
 
         // 绑定搜索逻辑
         FilteredList<ProjectDevData> filteredData = JfxTableFilterUtils.setupSearch(txtMainSearch, mainTableList, mainTableView);
+        // 底部状态栏：左侧状态，右侧条数（过滤后同步刷新）
         filteredData.addListener((ListChangeListener<ProjectDevData>) c -> {
-            while (c.next()) { // Handle adds/removes
-                statusLabel.setText("过滤后 " + filteredData.size() + " 条");
+            while (c.next()) {
+                countLabel.setText(filteredData.size() + " 条");
             }
         });
         // 1. 配置列属性 (表头、宽度、样式 全部由实体类注解决定)
         JfxUtils.createColumnsFromAnnotations(mainTableView, ProjectDevData.class, filteredData);
+        // 列宽自适应，列铺满窗口
+        mainTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
     }
 
     /**
@@ -158,20 +163,17 @@ public class WorkHourCountController implements Initializable {
         }
         btnRun.setDisable(false);
 
+        mainTableList.clear();
+
         // 提取开始和结束日期
         LocalDate start = selectedRange.getStartDate();
         LocalDate end = selectedRange.getEndDate();
 
         ObservableList<String> selectedWorkers = workerCombo.getCheckModel().getCheckedItems();
-
-        /*if (selectedWorkers.isEmpty()) {
-            ToastUtils.alertError("错误", "请至少选择一个排产人。");
-            return;
-        }*/
-        // btnRun.setDisable(true);
         statusLabel.setText("正在连接数据库查询...");
         try {
             // 从选择的排产人列表中提取 user_code 并用','连接
+            // 空选拼出空串，服务层据此移除排产人过滤（查询全部排产人）
             String arrangeUserCodesStr = selectedWorkers.stream()
                     .map(worker -> worker.split("-")[0])
                     .collect(Collectors.joining("','", "('", "')"));
@@ -221,7 +223,8 @@ public class WorkHourCountController implements Initializable {
                 mainTableList.add(projectDevData);
                 // Platform.runLater(() -> raw.setCompareResult(statusStr));
             }
-            statusLabel.setText("查询完成，共 " + mainTableList.size() + " 条数据");
+            statusLabel.setText("查询完成");
+            countLabel.setText(mainTableList.size() + " 条");
             btnCopy.setDisable(false);
             btnExport.setDisable(false);
         } catch (SQLException e) {

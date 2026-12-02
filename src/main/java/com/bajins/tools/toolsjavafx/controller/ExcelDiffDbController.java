@@ -725,9 +725,10 @@ public class ExcelDiffDbController implements Initializable {
 
         try {
             Window parentWindow = mainTableView.getScene().getWindow();
+            // 全屏查看窗口直接最大化（占满屏幕工作区），不走默认 80%×80% 尺寸
             ViewNavigator.loadSceneMaxWindow("fullscreen-view.fxml", "全屏查看", parentWindow, _ -> {
                 fullscreenViewController.initData(mainTableList);
-            });
+            }, true);
         } catch (IOException e) {
             e.printStackTrace();
             ToastUtils.showExceptionDialog("错误", e);

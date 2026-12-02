@@ -137,16 +137,39 @@ public class MainService {
             AND EXISTS ( SELECT 1 FROM pm_emp pe WHERE pe.pm_arrange_user = iu.user_code AND pe.pm_ps_type = 1 AND pe.is_valid = 'y' )
             """;
 
+    // top CTE 中开发人员排产人过滤占位行（指定排产人时被替换，空串时被移除）
+    private static final String ARRANGE_USERS_REPLACE_KEY =
+            "and emp.pm_arrange_user in ('PG1605125','PG1508090','PG1706192','PG1505071','PG2006471')";
+
+    // ld CTE 中主担人排产人过滤占位行（空串时被移除，指定排产人时保持默认范围）
+    private static final String LEAD_ARRANGE_USERS_REPLACE_KEY =
+            "and pe.pm_arrange_user in ('PG1605125','PG1508090','PG1706192','PG1505071','PG2006471')";
+
     /**
      * 查询项目详情
      *
      * @param startDate    开始日期
      * @param endDate      结束日期
      * @param projectCodes 项目编码列表
+     * @param arrangeUsers 排产人编码列表
      * @return 项目详情列表
      * @throws SQLException SQL异常
      */
     public List<Entity> queryProjectDetail(String startDate, String endDate, String projectCodes, String arrangeUsers) throws SQLException {
+        return JdbcUtil.query(buildQuerySql(startDate, endDate, projectCodes, arrangeUsers));
+    }
+
+    /**
+     * 构建项目详情查询SQL
+     * <p>基于 MAIN_SQL 替换注释占位行注入查询条件；排产人为空串时移除排产人过滤（查询全部排产人）。</p>
+     *
+     * @param startDate    开始日期（ISO格式 yyyy-MM-dd，空则不限）
+     * @param endDate      结束日期（ISO格式 yyyy-MM-dd，空则不限）
+     * @param projectCodes 项目编码列表（形如 ('a','b')，空则不限）
+     * @param arrangeUsers 排产人编码列表（形如 ('a','b')，空则移除排产人过滤）
+     * @return 完整可执行 SQL
+     */
+    static String buildQuerySql(String startDate, String endDate, String projectCodes, String arrangeUsers) {
         String sql = MAIN_SQL;
 
         String dateReplaceKey = "--	and phl.created_date >= '2025-01-01 00:00:00' AND phl.created_date <= '2025-12-31 23:59:59'";
@@ -163,11 +186,15 @@ public class MainService {
             String projectCodesReplaceKey = "--\tand pnp.pm_project_code in ('')";
             sql = sql.replace(projectCodesReplaceKey, String.format(" and pnp.pm_project_code in %s", projectCodes));
         }
-        if (!StrUtil.isBlank(arrangeUsers)) {
-            String arrangeUsersReplaceKey = "and emp.pm_arrange_user in ('PG1605125','PG1508090','PG1706192','PG1505071','PG2006471')";
-            sql = sql.replace(arrangeUsersReplaceKey, String.format(" and emp.pm_arrange_user in %s", arrangeUsers));
+        if (!StrUtil.isBlank(arrangeUsers) && !"('')".equals(arrangeUsers)) {
+            // top CTE：开发人员按指定排产人过滤
+            sql = sql.replace(ARRANGE_USERS_REPLACE_KEY, String.format(" and emp.pm_arrange_user in %s", arrangeUsers));
+        } else {
+            // 空值或空选拼出的 ('') 均表示查询全部排产人：移除两处过滤，不拼出 in ('') 导致空结果
+            sql = sql.replace(ARRANGE_USERS_REPLACE_KEY + "\n", "");
+            sql = sql.replace(LEAD_ARRANGE_USERS_REPLACE_KEY + "\n", "");
         }
-        return JdbcUtil.query(sql);
+        return sql;
     }
 
     /**

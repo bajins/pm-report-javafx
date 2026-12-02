@@ -35,6 +35,9 @@ public class FullscreenViewController implements Initializable {
     private Label statusLabel;
 
     @FXML
+    private Label countLabel;
+
+    @FXML
     private TableView<ProjectDevAmountData> tableView;
 
     /**
@@ -57,14 +60,17 @@ public class FullscreenViewController implements Initializable {
     public void initData(ObservableList<ProjectDevAmountData> projectDevAmountDataList) {
         // --- 数据绑定和过滤 ---
         FilteredList<ProjectDevAmountData> filteredData = JfxTableFilterUtils.setupSearch(txtSearch, projectDevAmountDataList, tableView);
+        // 底部状态栏：左侧状态，右侧条数（过滤后同步刷新）
         filteredData.addListener((javafx.collections.ListChangeListener<ProjectDevAmountData>) c -> {
-            while (c.next()) { // Handle adds/removes
-                statusLabel.setText("过滤后 " + filteredData.size() + " 条");
+            while (c.next()) {
+                countLabel.setText(filteredData.size() + " 条");
             }
         });
-        statusLabel.setText("共 " + filteredData.size() + " 条");
+        countLabel.setText(filteredData.size() + " 条");
 
         JfxUtils.createColumnsFromAnnotations(tableView, ProjectDevAmountData.class, filteredData);
+        // 列宽自适应，列铺满窗口
+        tableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
 
         // --- 事件绑定 ---
         btnCopy.setOnAction(e -> JfxUtils.copyTableContent(tableView));
