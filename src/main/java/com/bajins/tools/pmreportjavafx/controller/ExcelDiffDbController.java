@@ -345,8 +345,8 @@ public class ExcelDiffDbController implements Initializable {
         root.setPadding(new Insets(10));
         VBox.setVgrow(previewTable, Priority.ALWAYS); // 自适应高度
 
-        // 与主窗口一致的默认大小（屏幕可视区域宽高的 80%）并居中
-        JfxUtils.applyDefaultWindowSize(previewStage);
+        // 默认与父窗口同宽高、同位置
+        JfxUtils.applyDefaultWindowSize(previewStage, parentWindow);
         Scene scene = new Scene(root, previewStage.getWidth(), previewStage.getHeight());
         previewStage.setScene(scene);
 
@@ -705,8 +705,8 @@ public class ExcelDiffDbController implements Initializable {
         root.setPadding(new Insets(10));
         VBox.setVgrow(table, Priority.ALWAYS);
 
-        // 与主窗口一致的默认大小（屏幕可视区域宽高的 80%）并居中
-        JfxUtils.applyDefaultWindowSize(stage);
+        // 默认与父窗口同宽高、同位置
+        JfxUtils.applyDefaultWindowSize(stage, parentWindow);
         Scene scene = new Scene(root, stage.getWidth(), stage.getHeight());
         stage.setScene(scene);
 

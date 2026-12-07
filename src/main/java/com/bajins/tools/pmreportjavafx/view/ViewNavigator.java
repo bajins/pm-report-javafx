@@ -67,7 +67,7 @@ public class ViewNavigator {
      * @param title       窗口标题
      * @param parentWindow 父窗口，用于建立 Owner 关系
      * @param func        FXML 加载完成后的回调（可传数据）
-     * @param maximized   true 时窗口最大化（占满屏幕工作区，保留标题栏）；false 时使用默认尺寸（可视区域 80%×80% 居中）
+     * @param maximized   true 时窗口最大化（占满屏幕工作区，保留标题栏）；false 时默认与父窗口同宽高、同位置
      */
     public static void loadSceneMaxWindow(String fxmlPath, String title, Window parentWindow, Consumer<FXMLLoader> func, boolean maximized) throws IOException {
         FXMLLoader loader = createLoader(fxmlPath);
@@ -96,8 +96,8 @@ public class ViewNavigator {
             // 最大化窗口（占满屏幕工作区，保留标题栏）
             stage.setMaximized(true);
         } else {
-            // 与主窗口一致的默认大小（屏幕可视区域宽高的 80%）并居中
-            JfxUtils.applyDefaultWindowSize(stage);
+            // 默认与父窗口同宽高、同位置（父窗口为空时退回屏幕可视区域 80% 居中）
+            JfxUtils.applyDefaultWindowSize(stage, parentWindow);
         }
         // 4. 设置 Scene 并显示
         Scene scene = new Scene(root);

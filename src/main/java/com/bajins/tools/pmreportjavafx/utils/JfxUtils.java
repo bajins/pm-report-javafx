@@ -58,19 +58,30 @@ public class JfxUtils {
     private static final Map<Class<?>, List<Field>> FIELD_CACHE = new ConcurrentHashMap<>();
 
     /**
-     * 按主窗口默认尺寸规则设置 Stage 大小（屏幕可视区域宽高的 80%）并居中
+     * 按父窗口当前的大小和位置设置子窗口的默认尺寸
+     * <p>父窗口为空时（拿不到所属窗口）退回屏幕可视区域宽高的 80% 并居中。</p>
      *
-     * @param stage 目标窗口
+     * @param stage  待设置尺寸的子窗口
+     * @param parent 父窗口，子窗口默认与其同宽高、同位置；可为空
      */
-    public static void applyDefaultWindowSize(Stage stage) {
-        Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
-        double width = screenBounds.getWidth() * 0.8;
-        double height = screenBounds.getHeight() * 0.8;
-        stage.setWidth(width);
-        stage.setHeight(height);
-        // 居中于可视区域（已排除任务栏）
-        stage.setX((screenBounds.getWidth() - width) / 2);
-        stage.setY((screenBounds.getHeight() - height) / 2);
+    public static void applyDefaultWindowSize(Stage stage, Window parent) {
+        if (parent == null) {
+            // 兜底：拿不到父窗口时沿用主窗口的初始默认大小
+            Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
+            double width = screenBounds.getWidth() * 0.8;
+            double height = screenBounds.getHeight() * 0.8;
+            stage.setWidth(width);
+            stage.setHeight(height);
+            // 居中于可视区域（已排除任务栏）
+            stage.setX((screenBounds.getWidth() - width) / 2);
+            stage.setY((screenBounds.getHeight() - height) / 2);
+            return;
+        }
+        WindowGeometry geometry = WindowGeometry.of(parent.getX(), parent.getY(), parent.getWidth(), parent.getHeight());
+        stage.setWidth(geometry.width());
+        stage.setHeight(geometry.height());
+        stage.setX(geometry.x());
+        stage.setY(geometry.y());
     }
 
     /**
