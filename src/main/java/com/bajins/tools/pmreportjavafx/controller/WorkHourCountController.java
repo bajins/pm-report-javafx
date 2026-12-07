@@ -29,7 +29,7 @@ import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
+import java.util.StringJoiner;
 
 /**
  * @author bajins
@@ -173,11 +173,13 @@ public class WorkHourCountController implements Initializable {
         statusLabel.setText("正在连接数据库查询...");
         try {
             // 从选择的排产人列表中提取 user_code 并用','连接
-            // 空选拼出空串，服务层据此移除排产人过滤（查询全部排产人）
-            String arrangeUserCodesStr = selectedWorkers.stream()
-                    .map(worker -> worker.split("-")[0])
-                    .collect(Collectors.joining("','", "('", "')"));
-            List<Entity> entities = mainService.queryProjectDetail(start, end, null, arrangeUserCodesStr);
+            // 空选产出空串，服务层据此沿用 SQL 内置的默认排产人范围
+            StringJoiner arrangeUserCodes = new StringJoiner("','", "('", ")");
+            arrangeUserCodes.setEmptyValue("");
+            for (String worker : selectedWorkers) {
+                arrangeUserCodes.add(worker.split("-")[0]);
+            }
+            List<Entity> entities = mainService.queryProjectDetail(start, end, null, arrangeUserCodes.toString());
             for (Entity entity : entities) {
 
                 String userCode = entity.getStr("user_code");

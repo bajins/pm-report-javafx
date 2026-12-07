@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * MainService SQL 构建逻辑单元测试
  * <p>针对 buildQuerySql 的纯字符串变换验证，不依赖数据库连接。
- * 核心场景：排产人为空时应移除排产人过滤（查询全部），而非保留硬编码范围或拼出 in ('')。</p>
+ * 核心场景：排产人为空时保留 SQL 内置的默认排产人范围，指定排产人时仅替换开发人员过滤。</p>
  */
 class MainServiceTest {
 
@@ -25,18 +25,10 @@ class MainServiceTest {
             "and pe.pm_arrange_user in ('PG1605125','PG1508090','PG1706192','PG1505071','PG2006471')";
 
     @Test
-    void shouldRemoveArrangeUserFiltersWhenArrangeUsersBlank() {
+    void shouldKeepArrangeUserFiltersWhenArrangeUsersBlank() {
         String sql = MainService.buildQuerySql(null, null, null, null);
-        assertFalse(sql.contains(ARRANGE_USERS_FILTER), "排产人为空时 top CTE 不应保留排产人过滤");
-        assertFalse(sql.contains(LEAD_ARRANGE_USERS_FILTER), "排产人为空时 ld CTE 不应保留主担排产人过滤");
-    }
-
-    @Test
-    void shouldRemoveArrangeUserFiltersWhenArrangeUsersIsEmptyJoinedList() {
-        // 控制器空选时 joining("','","('","')") 对空流产出 "('')"，服务层必须将其视为"查询全部"
-        String sql = MainService.buildQuerySql(null, null, null, "('')");
-        assertFalse(sql.contains(ARRANGE_USERS_FILTER), "空选拼出的 ('') 不应触发替换为 in ('') ");
-        assertFalse(sql.contains(LEAD_ARRANGE_USERS_FILTER), "空选拼出的 ('') 不应保留主担排产人过滤");
+        assertTrue(sql.contains(ARRANGE_USERS_FILTER), "排产人为空时 top CTE 应保留默认排产人过滤");
+        assertTrue(sql.contains(LEAD_ARRANGE_USERS_FILTER), "排产人为空时 ld CTE 应保留默认主担排产人过滤");
     }
 
     @Test
@@ -44,8 +36,16 @@ class MainServiceTest {
         String sql = MainService.buildQuerySql(null, null, null, "('PG1','PG2')");
         assertTrue(sql.contains("and emp.pm_arrange_user in ('PG1','PG2')"), "指定排产人时应替换 top CTE 过滤");
         assertFalse(sql.contains(ARRANGE_USERS_FILTER), "指定排产人后不应残留默认排产人过滤");
-        // 既有行为：指定排产人时 ld CTE 的主担过滤保持默认范围不参与替换
+        // 主担人过滤始终使用默认范围，不随所选排产人变化
         assertTrue(sql.contains(LEAD_ARRANGE_USERS_FILTER), "主担排产人过滤应保持默认范围");
+    }
+
+    @Test
+    void shouldKeepDefaultArrangeUserFiltersWhenArrangeUsersIsOnlyEmptyCode() {
+        // 占位的空编码 ('') 不代表任何排产人，不能替换为 in ('') 导致空结果
+        String sql = MainService.buildQuerySql(null, null, null, "('')");
+        assertTrue(sql.contains(ARRANGE_USERS_FILTER), "('') 不应替换 top CTE 的默认排产人过滤");
+        assertTrue(sql.contains(LEAD_ARRANGE_USERS_FILTER), "('') 不应移除 ld CTE 的默认主担排产人过滤");
     }
 
     @Test
